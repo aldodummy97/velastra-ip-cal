@@ -16,17 +16,39 @@ const AdminDashboard = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+    const checkAdminAccess = async (userId: string) => {
+      const { data: roles } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", userId);
+      
+      const isAdmin = roles?.some(r => r.role === "admin");
+      if (!isAdmin) {
+        toast.error("Akses ditolak: Anda bukan admin");
+        await supabase.auth.signOut();
+        navigate("/admin");
+        return false;
+      }
+      return true;
+    };
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
       if (!session) {
         navigate("/admin");
         return;
       }
-      setUser(session.user);
+      const allowed = await checkAdminAccess(session.user.id);
+      if (allowed) setUser(session.user);
     });
 
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (!session) navigate("/admin");
-      else setUser(session.user);
+    supabase.auth.getSession().then(async ({ data: { session } }) => {
+      if (!session) {
+        navigate("/admin");
+        return;
+      }
+      const allowed = await checkAdminAccess(session.user.id);
+      if (allowed) setUser(session.user);
+      else navigate("/admin");
     });
 
     return () => subscription.unsubscribe();

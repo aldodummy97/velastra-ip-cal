@@ -120,7 +120,7 @@ export function CurriculumManager() {
 
       const { error } = await supabase.from("courses").insert(coursesToInsert);
       if (error) {
-        toast.error("Gagal mengimpor: " + error.message);
+        toast.error("Gagal mengimpor data");
       } else {
         toast.success(`${coursesToInsert.length} mata kuliah berhasil diimpor`);
         fetchCourses();

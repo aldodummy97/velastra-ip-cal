@@ -25,7 +25,7 @@ export function SettingsPanel() {
     }
 
     const { error } = await supabase.auth.updateUser(updates);
-    if (error) toast.error("Gagal update: " + error.message);
+    if (error) toast.error("Gagal memperbarui kredensial");
     else {
       toast.success("Kredensial berhasil diperbarui");
       setNewEmail("");
