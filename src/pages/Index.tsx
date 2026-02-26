@@ -1,11 +1,9 @@
 import { useState, useEffect, useMemo } from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
-import { Save } from "lucide-react";
+import { Save, GraduationCap, RotateCcw, ChevronDown, BookOpen } from "lucide-react";
 import { toast } from "sonner";
 import {
-  CourseGrade,
-  calculateIPS,
   getColorLabel,
   getGradePoint,
   ColorLabel,
@@ -15,11 +13,11 @@ interface Semester { id: string; name: string; academic_year: string; }
 interface ClassItem { id: string; name: string; semester_id: string; }
 interface Course { id: string; name: string; sks: number; class_id: string; }
 
-const STATUS_CONFIG: Record<ColorLabel, { bg: string; text: string; icon: string }> = {
-  Hijau: { bg: "bg-emerald-600", text: "WAJIB AJARI TEMANNYA", icon: "🚀" },
-  Biru: { bg: "bg-blue-600", text: "PERTAHANKAN (CUMLAUDE)", icon: "✨" },
-  Kuning: { bg: "bg-amber-500", text: "TINGKATKAN SEMANGAT BELAJAR", icon: "📝" },
-  Merah: { bg: "bg-rose-600", text: "BELAJAR LEBIH GIAT!", icon: "⚡" },
+const STATUS_CONFIG: Record<ColorLabel, { bg: string; text: string; icon: string; glow: string }> = {
+  Hijau: { bg: "bg-emerald-600", text: "WAJIB AJARI TEMANNYA", icon: "🚀", glow: "shadow-emerald-500/30" },
+  Biru: { bg: "bg-blue-600", text: "PERTAHANKAN (CUMLAUDE)", icon: "✨", glow: "shadow-blue-500/30" },
+  Kuning: { bg: "bg-amber-500", text: "TINGKATKAN SEMANGAT BELAJAR", icon: "📝", glow: "shadow-amber-500/30" },
+  Merah: { bg: "bg-rose-600", text: "BELAJAR LEBIH GIAT!", icon: "⚡", glow: "shadow-rose-500/30" },
 };
 
 const Index = () => {
@@ -33,7 +31,6 @@ const Index = () => {
   const [nilaiMap, setNilaiMap] = useState<Record<string, string>>(() => JSON.parse(localStorage.getItem("v_nilai") || "{}"));
   const [loading, setLoading] = useState(false);
 
-  // Persist to localStorage
   useEffect(() => {
     localStorage.setItem("v_nama", nama);
     localStorage.setItem("v_nim", nim);
@@ -42,14 +39,12 @@ const Index = () => {
     localStorage.setItem("v_nilai", JSON.stringify(nilaiMap));
   }, [nama, nim, selectedSemester, selectedClass, nilaiMap]);
 
-  // Fetch semesters
   useEffect(() => {
     supabase.from("semesters").select("*").eq("is_active", true).order("created_at").then(({ data }) => {
       if (data) setSemesters(data);
     });
   }, []);
 
-  // Fetch classes
   useEffect(() => {
     if (!selectedSemester) { setClasses([]); return; }
     supabase.from("classes").select("*").eq("semester_id", selectedSemester).order("name").then(({ data }) => {
@@ -57,7 +52,6 @@ const Index = () => {
     });
   }, [selectedSemester]);
 
-  // Fetch courses
   useEffect(() => {
     if (!selectedClass) { setCourses([]); return; }
     supabase.from("courses").select("*").eq("class_id", selectedClass).order("created_at").then(({ data }) => {
@@ -65,7 +59,15 @@ const Index = () => {
     });
   }, [selectedClass]);
 
-  // Calculate IPS
+  const { filledCount, totalSks } = useMemo(() => {
+    let filled = 0, sks = 0;
+    courses.forEach(c => {
+      const v = nilaiMap[c.id];
+      if (v !== undefined && v !== "") { filled++; sks += c.sks; }
+    });
+    return { filledCount: filled, totalSks: sks };
+  }, [courses, nilaiMap]);
+
   const ips = useMemo(() => {
     if (courses.length === 0) return "0.00";
     let sumBobot = 0, sumSks = 0;
@@ -122,182 +124,247 @@ const Index = () => {
   };
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-12">
-      {/* Profile Section */}
-      <motion.section
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4 }}
-        className="bg-card rounded-[32px] p-8 shadow-sm border border-border mb-10"
-      >
-        <div className="flex items-center justify-between mb-8">
-          <h1 className="text-2xl font-black text-foreground uppercase tracking-tight">Velastra IPS</h1>
-          <a href="/admin" className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest hover:text-foreground transition-colors">
+    <div className="min-h-screen bg-background">
+      {/* Header */}
+      <header className="sticky top-0 z-50 backdrop-blur-xl bg-background/80 border-b border-border">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-2xl bg-primary flex items-center justify-center">
+              <GraduationCap className="w-5 h-5 text-primary-foreground" />
+            </div>
+            <div>
+              <h1 className="text-lg font-black text-foreground tracking-tight leading-none">VELASTA IPS CAL</h1>
+              <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest">Kalkulator Indeks Prestasi</p>
+            </div>
+          </div>
+          <a href="/admin" className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest hover:text-foreground transition-colors px-3 py-1.5 rounded-lg hover:bg-secondary">
             Admin →
           </a>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          <input
-            type="text"
-            className="px-5 py-4 bg-secondary border border-border rounded-2xl font-bold text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-primary/30 transition-all"
-            placeholder="Nama Mahasiswa..."
-            value={nama}
-            onChange={e => setNama(e.target.value)}
-          />
-          <input
-            type="text"
-            className="px-5 py-4 bg-secondary border border-border rounded-2xl font-bold text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-primary/30 transition-all"
-            placeholder="NIM (10 digit)"
-            maxLength={10}
-            value={nim}
-            onChange={e => setNim(e.target.value.replace(/\D/g, ""))}
-          />
-          <select
-            className="px-5 py-4 bg-secondary border border-border rounded-2xl font-bold text-foreground outline-none focus:ring-2 focus:ring-primary/30 transition-all"
-            value={selectedSemester}
-            onChange={e => { setSelectedSemester(e.target.value); setSelectedClass(""); setNilaiMap({}); }}
-          >
-            <option value="">Pilih Semester</option>
-            {semesters.map(s => (
-              <option key={s.id} value={s.id}>{s.name} ({s.academic_year})</option>
-            ))}
-          </select>
-          <select
-            className="px-5 py-4 bg-secondary border border-border rounded-2xl font-bold text-foreground outline-none focus:ring-2 focus:ring-primary/30 transition-all"
-            value={selectedClass}
-            onChange={e => { setSelectedClass(e.target.value); setNilaiMap({}); }}
-            disabled={!selectedSemester}
-          >
-            <option value="">Pilih Kelas</option>
-            {classes.map(c => (
-              <option key={c.id} value={c.id}>{c.name}</option>
-            ))}
-          </select>
-        </div>
-      </motion.section>
+      </header>
 
-      {/* IPS Result Card */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, delay: 0.1 }}
-        className={`rounded-[40px] px-8 py-12 md:px-14 md:py-16 shadow-2xl ips-transition ${status.bg} flex flex-col md:flex-row items-center justify-between`}
-        style={{ transition: "background-color 0.8s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.8s ease" }}
-      >
-        <div className="text-center md:text-left">
-          <h3 className="text-[10px] font-black opacity-80 uppercase tracking-[0.2em] mb-4 text-white">
-            Indeks Prestasi Sementara
-          </h3>
-          <div className="text-[100px] md:text-[130px] font-black leading-none mb-8 tracking-tighter text-white">
-            {ips}
-          </div>
-          <div className="inline-block px-6 py-4 bg-white/20 rounded-2xl border border-white/30 font-black text-[12px] uppercase text-white">
-            {status.icon} {status.text}
-          </div>
-        </div>
-        <div className="flex flex-col items-center md:items-end gap-4 mt-12 md:mt-0">
-          <button
-            onClick={handleSync}
-            disabled={loading}
-            className="w-[280px] p-8 bg-white rounded-[32px] font-black shadow-2xl hover:scale-105 active:scale-95 transition-all text-primary"
-          >
-            <div className="flex items-center justify-center gap-4 text-2xl uppercase">
-              {loading ? (
-                <div className="w-6 h-6 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
-              ) : (
-                <Save className="w-6 h-6" />
-              )}
-              SIMPAN WARNA
-            </div>
-            <div className="text-[11px] mt-2 opacity-60 font-bold uppercase tracking-widest text-center text-muted-foreground">
-              KATEGORI: {colorLabel}
-            </div>
-          </button>
-          <p className="text-[11px] font-black opacity-80 uppercase tracking-widest text-white">
-            *HANYA SIMPAN WARNA TANPA IP
-          </p>
-        </div>
-      </motion.div>
-
-      {/* Courses Table */}
-      {courses.length > 0 && (
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-8">
+        {/* Step 1: Profile Section */}
         <motion.section
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.2 }}
-          className="bg-card rounded-[40px] shadow-sm border border-border overflow-hidden mt-10"
+          transition={{ duration: 0.35 }}
         >
-          <div className="p-8 border-b border-border bg-secondary/50 flex justify-between items-center">
-            <span className="font-black text-foreground uppercase text-sm">Input Nilai Mata Kuliah</span>
-            <button
-              onClick={() => setNilaiMap({})}
-              className="text-xs font-bold text-destructive hover:text-destructive/80 uppercase tracking-widest transition-colors"
-            >
-              Reset
-            </button>
+          <div className="flex items-center gap-2 mb-4">
+            <span className="w-6 h-6 rounded-full bg-primary text-primary-foreground text-xs font-black flex items-center justify-center">1</span>
+            <span className="text-xs font-black text-foreground uppercase tracking-widest">Data Mahasiswa</span>
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left">
-              <thead className="bg-secondary/50">
-                <tr className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">
-                  <th className="px-10 py-6">Mata Kuliah</th>
-                  <th className="px-4 py-6 text-center">SKS</th>
-                  <th className="px-4 py-6 text-center">Nilai Angka</th>
-                  <th className="px-4 py-6 text-center">Grade</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border/50">
-                {courses.map(c => {
-                  const v = nilaiMap[c.id] || "";
-                  const badge = getGradeBadge(v);
-                  return (
-                    <tr key={c.id} className="hover:bg-accent/30 transition-colors">
-                      <td className="px-10 py-5 font-bold text-foreground">{c.name}</td>
-                      <td className="px-4 py-5 text-center font-black text-muted-foreground">
-                        <span className="bg-secondary px-3 py-1 rounded-lg text-sm">{c.sks}</span>
-                      </td>
-                      <td className="px-4 py-5 text-center">
-                        <input
-                          type="number"
-                          step="0.1"
-                          min="0"
-                          max="100"
-                          className="w-16 text-center py-2 border-2 border-border rounded-xl font-black text-foreground bg-background outline-none focus:border-primary transition-colors"
-                          value={v}
-                          onChange={e => setNilaiMap(p => ({ ...p, [c.id]: e.target.value }))}
-                          placeholder="0.0"
-                        />
-                      </td>
-                      <td className="px-4 py-5 text-center">
-                        <span className={`px-4 py-1.5 rounded-xl text-xs font-black min-w-[45px] inline-block ${
-                          badge.active
-                            ? "bg-primary text-primary-foreground shadow-lg"
-                            : "bg-secondary text-muted-foreground"
-                        }`}>
-                          {badge.letter}
-                        </span>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+          <div className="bg-card rounded-2xl p-6 shadow-sm border border-border">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div className="space-y-1.5">
+                <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Nama</label>
+                <input
+                  type="text"
+                  className="w-full px-4 py-3 bg-secondary border border-border rounded-xl font-semibold text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 transition-all text-sm"
+                  placeholder="Nama lengkap..."
+                  value={nama}
+                  onChange={e => setNama(e.target.value)}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">NIM</label>
+                <input
+                  type="text"
+                  className="w-full px-4 py-3 bg-secondary border border-border rounded-xl font-semibold text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 transition-all text-sm"
+                  placeholder="10 digit NIM"
+                  maxLength={10}
+                  value={nim}
+                  onChange={e => setNim(e.target.value.replace(/\D/g, ""))}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Semester</label>
+                <div className="relative">
+                  <select
+                    className="w-full px-4 py-3 bg-secondary border border-border rounded-xl font-semibold text-foreground outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 transition-all appearance-none text-sm pr-10"
+                    value={selectedSemester}
+                    onChange={e => { setSelectedSemester(e.target.value); setSelectedClass(""); setNilaiMap({}); }}
+                  >
+                    <option value="">Pilih Semester</option>
+                    {semesters.map(s => (
+                      <option key={s.id} value={s.id}>{s.name} ({s.academic_year})</option>
+                    ))}
+                  </select>
+                  <ChevronDown className="w-4 h-4 absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+                </div>
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Kelas</label>
+                <div className="relative">
+                  <select
+                    className="w-full px-4 py-3 bg-secondary border border-border rounded-xl font-semibold text-foreground outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 transition-all appearance-none text-sm pr-10"
+                    value={selectedClass}
+                    onChange={e => { setSelectedClass(e.target.value); setNilaiMap({}); }}
+                    disabled={!selectedSemester}
+                  >
+                    <option value="">Pilih Kelas</option>
+                    {classes.map(c => (
+                      <option key={c.id} value={c.id}>{c.name}</option>
+                    ))}
+                  </select>
+                  <ChevronDown className="w-4 h-4 absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+                </div>
+              </div>
+            </div>
           </div>
         </motion.section>
-      )}
 
-      {/* Empty state */}
-      {courses.length === 0 && selectedClass && (
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center py-20 text-muted-foreground">
-          <p className="text-sm font-bold uppercase tracking-widest">Belum ada mata kuliah untuk kelas ini</p>
-        </motion.div>
-      )}
+        {/* Step 2: Input Nilai */}
+        <motion.section
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35, delay: 0.08 }}
+        >
+          <div className="flex items-center gap-2 mb-4">
+            <span className="w-6 h-6 rounded-full bg-primary text-primary-foreground text-xs font-black flex items-center justify-center">2</span>
+            <span className="text-xs font-black text-foreground uppercase tracking-widest">Input Nilai</span>
+          </div>
 
-      {!selectedClass && (
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center py-20 text-muted-foreground">
-          <p className="text-sm font-bold uppercase tracking-widest">Pilih semester dan kelas untuk mulai</p>
-        </motion.div>
-      )}
+          {courses.length > 0 ? (
+            <div className="bg-card rounded-2xl shadow-sm border border-border overflow-hidden">
+              <div className="px-6 py-4 border-b border-border flex justify-between items-center">
+                <div className="flex items-center gap-2">
+                  <BookOpen className="w-4 h-4 text-muted-foreground" />
+                  <span className="text-xs font-bold text-muted-foreground">
+                    {filledCount}/{courses.length} mata kuliah · {totalSks} SKS terisi
+                  </span>
+                </div>
+                <button
+                  onClick={() => setNilaiMap({})}
+                  className="flex items-center gap-1.5 text-[10px] font-bold text-destructive hover:text-destructive/80 uppercase tracking-widest transition-colors"
+                >
+                  <RotateCcw className="w-3 h-3" />
+                  Reset
+                </button>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left">
+                  <thead>
+                    <tr className="text-[10px] font-black text-muted-foreground uppercase tracking-widest border-b border-border bg-secondary/40">
+                      <th className="px-6 py-4 w-[45%]">Mata Kuliah</th>
+                      <th className="px-4 py-4 text-center w-[12%]">SKS</th>
+                      <th className="px-4 py-4 text-center w-[22%]">Nilai Angka</th>
+                      <th className="px-4 py-4 text-center w-[21%]">Grade</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {courses.map((c, i) => {
+                      const v = nilaiMap[c.id] || "";
+                      const badge = getGradeBadge(v);
+                      return (
+                        <tr key={c.id} className={`transition-colors hover:bg-accent/30 ${i % 2 === 0 ? '' : 'bg-secondary/20'}`}>
+                          <td className="px-6 py-4">
+                            <span className="font-semibold text-sm text-foreground">{c.name}</span>
+                          </td>
+                          <td className="px-4 py-4 text-center">
+                            <span className="inline-flex items-center justify-center bg-secondary text-muted-foreground font-black text-xs w-8 h-8 rounded-lg">{c.sks}</span>
+                          </td>
+                          <td className="px-4 py-4 text-center">
+                            <input
+                              type="number"
+                              step="0.1"
+                              min="0"
+                              max="100"
+                              className="w-20 text-center py-2.5 border border-border rounded-xl font-bold text-sm text-foreground bg-background outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 transition-all"
+                              value={v}
+                              onChange={e => setNilaiMap(p => ({ ...p, [c.id]: e.target.value }))}
+                              placeholder="0"
+                            />
+                          </td>
+                          <td className="px-4 py-4 text-center">
+                            <span className={`inline-flex items-center justify-center px-3 py-1.5 rounded-lg text-xs font-black min-w-[44px] transition-all ${
+                              badge.active
+                                ? "bg-primary text-primary-foreground shadow-md shadow-primary/20"
+                                : "bg-secondary text-muted-foreground"
+                            }`}>
+                              {badge.letter}
+                            </span>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ) : selectedClass ? (
+            <div className="bg-card rounded-2xl border border-border p-12 text-center">
+              <BookOpen className="w-8 h-8 text-muted-foreground mx-auto mb-3" />
+              <p className="text-sm font-semibold text-muted-foreground">Belum ada mata kuliah untuk kelas ini</p>
+            </div>
+          ) : (
+            <div className="bg-card rounded-2xl border border-dashed border-border p-12 text-center">
+              <GraduationCap className="w-8 h-8 text-muted-foreground/50 mx-auto mb-3" />
+              <p className="text-sm font-semibold text-muted-foreground">Pilih semester dan kelas untuk mulai input nilai</p>
+            </div>
+          )}
+        </motion.section>
+
+        {/* Step 3: IPS Result */}
+        <motion.section
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35, delay: 0.16 }}
+        >
+          <div className="flex items-center gap-2 mb-4">
+            <span className="w-6 h-6 rounded-full bg-primary text-primary-foreground text-xs font-black flex items-center justify-center">3</span>
+            <span className="text-xs font-black text-foreground uppercase tracking-widest">Hasil IPS</span>
+          </div>
+
+          <div
+            className={`rounded-3xl px-8 py-10 md:px-12 md:py-14 shadow-2xl ${status.glow} ${status.bg} flex flex-col md:flex-row items-center justify-between gap-8 ips-transition`}
+            style={{ transition: "background-color 0.8s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.8s ease" }}
+          >
+            <div className="text-center md:text-left flex-1">
+              <h3 className="text-[10px] font-black opacity-70 uppercase tracking-[0.25em] mb-3 text-white">
+                Indeks Prestasi Sementara
+              </h3>
+              <div className="text-[80px] sm:text-[100px] md:text-[120px] font-black leading-none tracking-tighter text-white mb-6">
+                {ips}
+              </div>
+              <div className="inline-flex items-center gap-2 px-5 py-3 bg-white/15 backdrop-blur-sm rounded-2xl border border-white/20 font-black text-[11px] uppercase text-white tracking-wide">
+                <span className="text-base">{status.icon}</span>
+                {status.text}
+              </div>
+            </div>
+
+            <div className="flex flex-col items-center md:items-end gap-3 shrink-0">
+              <button
+                onClick={handleSync}
+                disabled={loading}
+                className="w-[260px] p-6 bg-white rounded-2xl font-black shadow-xl hover:shadow-2xl hover:scale-[1.03] active:scale-[0.97] transition-all text-primary group"
+              >
+                <div className="flex items-center justify-center gap-3 text-xl uppercase">
+                  {loading ? (
+                    <div className="w-5 h-5 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
+                  ) : (
+                    <Save className="w-5 h-5 group-hover:scale-110 transition-transform" />
+                  )}
+                  SIMPAN WARNA
+                </div>
+                <div className="text-[10px] mt-1.5 opacity-50 font-bold uppercase tracking-widest text-center text-muted-foreground">
+                  KATEGORI: {colorLabel}
+                </div>
+              </button>
+              <p className="text-[10px] font-bold opacity-60 uppercase tracking-widest text-white text-center">
+                *Hanya simpan warna tanpa IP
+              </p>
+            </div>
+          </div>
+        </motion.section>
+      </main>
+
+      {/* Footer */}
+      <footer className="max-w-6xl mx-auto px-4 sm:px-6 py-6 border-t border-border mt-4">
+        <p className="text-[10px] text-muted-foreground text-center font-medium tracking-wide">
+          © 2026 Velasta · Kalkulator IPS Mahasiswa
+        </p>
+      </footer>
     </div>
   );
 };
