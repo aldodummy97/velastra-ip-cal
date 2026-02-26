@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import * as XLSX from "xlsx";
 import { supabase } from "@/integrations/supabase/client";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -99,15 +100,18 @@ export function CurriculumManager() {
 
     setImporting(true);
     try {
-      const text = await file.text();
-      const lines = text.split("\n").map(l => l.trim()).filter(l => l && !l.toLowerCase().startsWith("nama"));
+      const data = await file.arrayBuffer();
+      const workbook = XLSX.read(data);
+      const sheet = workbook.Sheets[workbook.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json<{ nama_mk: string; sks: number }>(sheet);
 
-      const coursesToInsert = lines.map(line => {
-        const parts = line.split(",").map(p => p.trim());
-        const name = parts[0]?.replace(/^"|"$/g, "");
-        const sks = parseInt(parts[1]) || 2;
-        return { name, sks, class_id: selectedClass };
-      }).filter(c => c.name);
+      const coursesToInsert = rows
+        .map(row => ({
+          name: String(row.nama_mk || "").trim(),
+          sks: parseInt(String(row.sks)) || 2,
+          class_id: selectedClass,
+        }))
+        .filter(c => c.name);
 
       if (coursesToInsert.length === 0) {
         toast.error("Tidak ada data valid ditemukan");
@@ -130,14 +134,16 @@ export function CurriculumManager() {
   };
 
   const downloadTemplate = () => {
-    const csv = "nama_mk,sks\nPengantar Akuntansi,3\nEkonomi Mikro,3\nStatistika,2";
-    const blob = new Blob([csv], { type: "text/csv" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "template_matakuliah.csv";
-    a.click();
-    URL.revokeObjectURL(url);
+    const templateData = [
+      { nama_mk: "Pengantar Akuntansi", sks: 3 },
+      { nama_mk: "Ekonomi Mikro", sks: 3 },
+      { nama_mk: "Statistika", sks: 2 },
+    ];
+    const ws = XLSX.utils.json_to_sheet(templateData);
+    ws["!cols"] = [{ wch: 30 }, { wch: 8 }];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Mata Kuliah");
+    XLSX.writeFile(wb, "template_matakuliah.xlsx");
   };
 
   return (
@@ -228,7 +234,7 @@ export function CurriculumManager() {
               <input
                 ref={fileInputRef}
                 type="file"
-                accept=".csv,.txt"
+                accept=".xlsx,.xls,.csv"
                 className="hidden"
                 onChange={handleImportCourses}
               />
