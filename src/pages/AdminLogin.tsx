@@ -23,7 +23,7 @@ const AdminLogin = () => {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     
     if (error) {
-      toast.error("Login gagal: " + error.message);
+      toast.error("Email atau password salah");
       setLoading(false);
       return;
     }

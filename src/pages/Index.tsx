@@ -90,26 +90,28 @@ const Index = () => {
   const status = STATUS_CONFIG[colorLabel];
 
   const handleSync = async () => {
-    if (!nama.trim()) { toast.error("Nama wajib diisi!"); return; }
+    const trimmedNama = nama.trim();
+    if (!trimmedNama || trimmedNama.length > 100) { toast.error("Nama wajib diisi (maks 100 karakter)!"); return; }
+    if (!/^[a-zA-Z\s'.,-]+$/.test(trimmedNama)) { toast.error("Nama hanya boleh huruf dan spasi!"); return; }
     if (!/^\d{10}$/.test(nim)) { toast.error("NIM harus 10 digit angka!"); return; }
     if (!selectedSemester || !selectedClass) { toast.error("Pilih semester dan kelas!"); return; }
     if (ipsNum === 0) { toast.error("Masukkan nilai terlebih dahulu!"); return; }
 
     setLoading(true);
-    const { error } = await supabase.from("student_results").upsert(
-      {
-        nim: nim.trim(),
-        name: nama.trim(),
-        class_id: selectedClass,
-        semester_id: selectedSemester,
-        color_label: colorLabel,
-      },
-      { onConflict: "nim,semester_id" }
-    );
+    const { error } = await supabase.from("student_results").insert({
+      nim: nim.trim(),
+      name: nama.trim(),
+      class_id: selectedClass,
+      semester_id: selectedSemester,
+      color_label: colorLabel,
+    });
 
     if (error) {
-      toast.error("Gagal simpan ke server");
-      console.error(error);
+      if (error.code === "23505") {
+        toast.error("Data untuk NIM dan semester ini sudah ada");
+      } else {
+        toast.error("Gagal simpan ke server");
+      }
     } else {
       toast.success("Warna berhasil disimpan!");
     }
