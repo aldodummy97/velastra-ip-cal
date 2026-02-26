@@ -1,12 +1,10 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Trash2, RefreshCw, BookOpen } from "lucide-react";
+import { Plus, Trash2, RefreshCw, BookOpen, Upload, Download, FileSpreadsheet } from "lucide-react";
 import { toast } from "sonner";
 
 interface Semester { id: string; name: string; academic_year: string; is_active: boolean; }
@@ -19,8 +17,9 @@ export function CurriculumManager() {
   const [courses, setCourses] = useState<Course[]>([]);
   const [selectedSemester, setSelectedSemester] = useState("");
   const [selectedClass, setSelectedClass] = useState("");
+  const [importing, setImporting] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // New item states
   const [newSemName, setNewSemName] = useState("");
   const [newSemYear, setNewSemYear] = useState("");
   const [newClassName, setNewClassName] = useState("");
@@ -93,6 +92,54 @@ export function CurriculumManager() {
     toast.success("Kurikulum direset");
   };
 
+  // Import CSV: format "nama_mk,sks" per line
+  const handleImportCourses = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !selectedClass) return;
+
+    setImporting(true);
+    try {
+      const text = await file.text();
+      const lines = text.split("\n").map(l => l.trim()).filter(l => l && !l.toLowerCase().startsWith("nama"));
+
+      const coursesToInsert = lines.map(line => {
+        const parts = line.split(",").map(p => p.trim());
+        const name = parts[0]?.replace(/^"|"$/g, "");
+        const sks = parseInt(parts[1]) || 2;
+        return { name, sks, class_id: selectedClass };
+      }).filter(c => c.name);
+
+      if (coursesToInsert.length === 0) {
+        toast.error("Tidak ada data valid ditemukan");
+        return;
+      }
+
+      const { error } = await supabase.from("courses").insert(coursesToInsert);
+      if (error) {
+        toast.error("Gagal mengimpor: " + error.message);
+      } else {
+        toast.success(`${coursesToInsert.length} mata kuliah berhasil diimpor`);
+        fetchCourses();
+      }
+    } catch {
+      toast.error("Gagal membaca file");
+    } finally {
+      setImporting(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  };
+
+  const downloadTemplate = () => {
+    const csv = "nama_mk,sks\nPengantar Akuntansi,3\nEkonomi Mikro,3\nStatistika,2";
+    const blob = new Blob([csv], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "template_matakuliah.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -104,7 +151,8 @@ export function CurriculumManager() {
         </Button>
       </div>
 
-      <div className="grid lg:grid-cols-3 gap-6">
+      {/* Semester & Kelas — 2 kolom */}
+      <div className="grid lg:grid-cols-2 gap-6">
         {/* Semesters */}
         <Card className="p-5 space-y-4">
           <h3 className="font-semibold text-sm">Semester</h3>
@@ -152,36 +200,86 @@ export function CurriculumManager() {
             <p className="text-xs text-muted-foreground text-center py-8">Pilih semester dulu</p>
           )}
         </Card>
-
-        {/* Courses */}
-        <Card className="p-5 space-y-4">
-          <h3 className="font-semibold text-sm">Mata Kuliah</h3>
-          {selectedClass ? (
-            <>
-              <div className="space-y-2">
-                <Input placeholder="Nama Mata Kuliah" value={newCourseName} onChange={e => setNewCourseName(e.target.value)} />
-                <div className="flex gap-2">
-                  <Input type="number" min={1} max={6} placeholder="SKS" value={newCourseSks} onChange={e => setNewCourseSks(e.target.value)} className="w-20" />
-                  <Button size="sm" onClick={addCourse} className="flex-1 gap-1"><Plus className="w-3.5 h-3.5" /> Tambah</Button>
-                </div>
-              </div>
-              <div className="space-y-1.5 max-h-60 overflow-auto">
-                {courses.map(c => (
-                  <div key={c.id} className="flex items-center justify-between p-2 rounded-lg text-sm hover:bg-accent">
-                    <span>{c.name} <span className="text-muted-foreground">({c.sks} SKS)</span></span>
-                    <Button variant="ghost" size="icon" className="h-6 w-6 text-destructive" onClick={() => deleteCourse(c.id)}>
-                      <Trash2 className="w-3 h-3" />
-                    </Button>
-                  </div>
-                ))}
-                {courses.length === 0 && <p className="text-xs text-muted-foreground text-center py-4">Belum ada mata kuliah</p>}
-              </div>
-            </>
-          ) : (
-            <p className="text-xs text-muted-foreground text-center py-8">Pilih kelas dulu</p>
-          )}
-        </Card>
       </div>
+
+      {/* Mata Kuliah — full width */}
+      <Card className="p-5 space-y-4">
+        <div className="flex items-center justify-between">
+          <h3 className="font-semibold text-sm">Mata Kuliah</h3>
+          {selectedClass && (
+            <div className="flex items-center gap-2">
+              <Button variant="outline" size="sm" onClick={downloadTemplate} className="gap-1.5 text-xs">
+                <Download className="w-3.5 h-3.5" /> Template CSV
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={importing}
+                className="gap-1.5 text-xs"
+              >
+                {importing ? (
+                  <div className="w-3.5 h-3.5 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
+                ) : (
+                  <Upload className="w-3.5 h-3.5" />
+                )}
+                Import CSV
+              </Button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".csv,.txt"
+                className="hidden"
+                onChange={handleImportCourses}
+              />
+            </div>
+          )}
+        </div>
+
+        {selectedClass ? (
+          <>
+            <div className="flex gap-2">
+              <Input placeholder="Nama Mata Kuliah" value={newCourseName} onChange={e => setNewCourseName(e.target.value)} className="flex-1" />
+              <Input type="number" min={1} max={6} placeholder="SKS" value={newCourseSks} onChange={e => setNewCourseSks(e.target.value)} className="w-20" />
+              <Button size="sm" onClick={addCourse} className="gap-1"><Plus className="w-3.5 h-3.5" /> Tambah</Button>
+            </div>
+
+            {courses.length > 0 ? (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="w-[50px]">No</TableHead>
+                    <TableHead>Mata Kuliah</TableHead>
+                    <TableHead className="w-[80px] text-center">SKS</TableHead>
+                    <TableHead className="w-[60px]"></TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {courses.map((c, i) => (
+                    <TableRow key={c.id}>
+                      <TableCell className="text-muted-foreground">{i + 1}</TableCell>
+                      <TableCell className="font-medium">{c.name}</TableCell>
+                      <TableCell className="text-center">{c.sks}</TableCell>
+                      <TableCell>
+                        <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" onClick={() => deleteCourse(c.id)}>
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            ) : (
+              <p className="text-xs text-muted-foreground text-center py-6">Belum ada mata kuliah. Tambah manual atau import CSV.</p>
+            )}
+          </>
+        ) : (
+          <div className="text-center py-10 space-y-2">
+            <FileSpreadsheet className="w-8 h-8 text-muted-foreground/40 mx-auto" />
+            <p className="text-xs text-muted-foreground">Pilih semester dan kelas untuk mengelola mata kuliah</p>
+          </div>
+        )}
+      </Card>
     </div>
   );
 }
