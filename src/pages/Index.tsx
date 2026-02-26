@@ -377,7 +377,7 @@ const Index = () => {
                   </div>
                 </div>
 
-                <div className="flex flex-col items-center sm:items-end gap-2 shrink-0">
+                <div className="flex flex-col items-center sm:items-end gap-3 shrink-0">
                   <button
                     onClick={handleSync}
                     disabled={loading}
@@ -390,9 +390,14 @@ const Index = () => {
                     )}
                     <span className="text-base uppercase tracking-wide">Simpan Warna</span>
                   </button>
-                  <p className="text-[9px] font-semibold text-white/40 uppercase tracking-widest">
-                    *Hanya simpan warna tanpa IP
-                  </p>
+                  <div className="px-4 py-3 bg-white/10 backdrop-blur-sm rounded-xl border border-white/15 max-w-[280px] text-center">
+                    <p className="text-[11px] font-bold text-white/90 leading-relaxed">
+                      🔒 Simpan warna tanpa IP
+                    </p>
+                    <p className="text-[10px] font-medium text-white/50 mt-1 leading-relaxed">
+                      Untuk pendataan angkatan — IP kamu aman, yang tersimpan hanya kategori warna.
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>
