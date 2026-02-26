@@ -321,38 +321,37 @@ const Index = () => {
             style={{ transition: "background-color 0.8s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.8s ease" }}
           >
             {/* Decorative elements */}
-            <div className="absolute top-0 right-0 w-80 h-80 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/3" />
-            <div className="absolute bottom-0 left-0 w-60 h-60 bg-black/5 rounded-full translate-y-1/2 -translate-x-1/4" />
-            <div className="absolute top-1/2 right-1/4 w-40 h-40 bg-white/5 rounded-full" />
+            <div className="absolute top-0 right-0 w-96 h-96 bg-white/[0.04] rounded-full -translate-y-1/2 translate-x-1/3" />
+            <div className="absolute bottom-0 left-0 w-72 h-72 bg-black/[0.04] rounded-full translate-y-1/2 -translate-x-1/4" />
 
-            <div className="relative z-10 p-8 md:p-12">
+            <div className="relative z-10 p-8 md:p-10 lg:p-12">
               {/* Top bar */}
-              <div className="flex items-center justify-between mb-8">
+              <div className="flex items-center justify-between mb-6">
                 <div className="flex items-center gap-2">
                   <div className="w-2 h-2 rounded-full bg-white/60 animate-pulse" />
-                  <span className="text-[10px] font-black text-white/60 uppercase tracking-[0.3em]">
+                  <span className="text-[10px] font-black text-white/50 uppercase tracking-[0.3em]">
                     Live Calculation
                   </span>
                 </div>
                 <div className="px-3 py-1.5 bg-white/10 backdrop-blur-sm rounded-lg border border-white/10">
-                  <span className="text-[10px] font-black text-white/80 uppercase tracking-widest">
+                  <span className="text-[10px] font-black text-white/70 uppercase tracking-widest">
                     {filledCount}/{courses.length} MK
                   </span>
                 </div>
               </div>
 
-              {/* Main IPS display */}
-              <div className="text-center mb-10">
-                <h3 className="text-[11px] font-bold text-white/50 uppercase tracking-[0.3em] mb-2">
+              {/* IPS Number — centered hero */}
+              <div className="text-center mb-8">
+                <h3 className="text-[11px] font-bold text-white/40 uppercase tracking-[0.3em] mb-1">
                   Indeks Prestasi Sementara
                 </h3>
                 <div className="relative inline-block">
-                  <div className="text-[96px] sm:text-[120px] md:text-[140px] font-black leading-none tracking-tighter text-white drop-shadow-lg">
+                  <div className="text-[88px] sm:text-[110px] md:text-[130px] font-black leading-none tracking-tighter text-white drop-shadow-lg">
                     {ips}
                   </div>
-                  <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-3/4 h-1 bg-white/20 rounded-full">
+                  <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-2/3 h-1 bg-white/15 rounded-full overflow-hidden">
                     <motion.div
-                      className="h-full bg-white/60 rounded-full"
+                      className="h-full bg-white/50 rounded-full"
                       initial={{ width: 0 }}
                       animate={{ width: `${Math.min((ipsNum / 4) * 100, 100)}%` }}
                       transition={{ duration: 1, ease: "easeOut" }}
@@ -361,44 +360,46 @@ const Index = () => {
                 </div>
               </div>
 
-              {/* Status + Action row */}
-              <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
-                <div className="flex items-center gap-4">
-                  <div className="w-14 h-14 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15 flex items-center justify-center text-3xl shrink-0">
-                    {status.icon}
-                  </div>
+              {/* Status badge — centered */}
+              <div className="flex justify-center mb-8">
+                <div className="inline-flex items-center gap-3 px-5 py-3 bg-white/10 backdrop-blur-sm rounded-2xl border border-white/15">
+                  <span className="text-2xl">{status.icon}</span>
                   <div>
-                    <p className="text-white font-black text-sm uppercase tracking-wide leading-tight">
+                    <p className="text-white font-black text-xs uppercase tracking-wide leading-tight">
                       {status.text}
                     </p>
-                    <p className="text-white/50 font-bold text-[10px] uppercase tracking-widest mt-1">
+                    <p className="text-white/40 font-bold text-[10px] uppercase tracking-widest">
                       Kategori: {colorLabel}
                     </p>
                   </div>
                 </div>
+              </div>
 
-                <div className="flex flex-col items-center sm:items-end gap-3 shrink-0">
-                  <button
-                    onClick={handleSync}
-                    disabled={loading}
-                    className="px-8 py-4 bg-white rounded-2xl font-black shadow-xl hover:shadow-2xl hover:scale-[1.03] active:scale-[0.97] transition-all text-primary group flex items-center gap-3"
-                  >
-                    {loading ? (
-                      <div className="w-5 h-5 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
-                    ) : (
-                      <Save className="w-5 h-5 group-hover:scale-110 transition-transform" />
-                    )}
-                    <span className="text-base uppercase tracking-wide">Simpan Warna</span>
-                  </button>
-                  <div className="px-4 py-3 bg-white/10 backdrop-blur-sm rounded-xl border border-white/15 max-w-[280px] text-center">
-                    <p className="text-[11px] font-bold text-white/90 leading-relaxed">
-                      🔒 Simpan warna tanpa IP
+              {/* Action area — full width, balanced */}
+              <div className="bg-white/[0.08] backdrop-blur-sm rounded-2xl border border-white/10 p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div className="flex items-start gap-3 text-left flex-1 min-w-0">
+                  <span className="text-lg shrink-0 mt-0.5">🔒</span>
+                  <div>
+                    <p className="text-[12px] font-bold text-white/90 leading-snug">
+                      Simpan warna tanpa IP
                     </p>
-                    <p className="text-[10px] font-medium text-white/50 mt-1 leading-relaxed">
-                      Untuk pendataan angkatan — IP kamu aman, yang tersimpan hanya kategori warna.
+                    <p className="text-[10px] font-medium text-white/45 leading-relaxed mt-0.5">
+                      Untuk pendataan angkatan — IP kamu aman, hanya kategori warna yang tersimpan.
                     </p>
                   </div>
                 </div>
+                <button
+                  onClick={handleSync}
+                  disabled={loading}
+                  className="shrink-0 px-7 py-3.5 bg-white rounded-xl font-black shadow-lg hover:shadow-xl hover:scale-[1.03] active:scale-[0.97] transition-all text-primary group flex items-center gap-2.5"
+                >
+                  {loading ? (
+                    <div className="w-4 h-4 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
+                  ) : (
+                    <Save className="w-4 h-4 group-hover:scale-110 transition-transform" />
+                  )}
+                  <span className="text-sm uppercase tracking-wide">Simpan Warna</span>
+                </button>
               </div>
             </div>
           </div>
