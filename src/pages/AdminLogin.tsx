@@ -59,7 +59,7 @@ const AdminLogin = () => {
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
               <Label htmlFor="email">Email</Label>
-              <Input id="email" type="email" placeholder="admin@velastra.id" value={email} onChange={e => setEmail(e.target.value)} />
+              <Input id="email" type="email" placeholder="emailkamu@velastra.cloud" value={email} onChange={e => setEmail(e.target.value)} />
             </div>
             <div>
               <Label htmlFor="password">Password</Label>
