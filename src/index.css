@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&family=Playfair+Display:wght@400;500;600;700;800;900&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -6,35 +6,44 @@
 
 @layer base {
   :root {
-    --background: 220 20% 97%;
-    --foreground: 220 25% 10%;
+    --background: 210 20% 98%;
+    --foreground: 220 60% 12%;
 
     --card: 0 0% 100%;
-    --card-foreground: 220 25% 10%;
+    --card-foreground: 220 60% 12%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 220 25% 10%;
+    --popover-foreground: 220 60% 12%;
 
-    --primary: 220 70% 45%;
-    --primary-foreground: 0 0% 100%;
+    --primary: 220 60% 20%;
+    --primary-foreground: 42 70% 55%;
 
-    --secondary: 220 15% 92%;
-    --secondary-foreground: 220 25% 15%;
+    --secondary: 42 50% 88%;
+    --secondary-foreground: 220 60% 15%;
 
-    --muted: 220 15% 94%;
-    --muted-foreground: 220 10% 45%;
+    --muted: 220 15% 92%;
+    --muted-foreground: 220 15% 45%;
 
-    --accent: 220 60% 95%;
-    --accent-foreground: 220 70% 35%;
+    --accent: 42 60% 92%;
+    --accent-foreground: 220 60% 18%;
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 220 15% 90%;
-    --input: 220 15% 90%;
-    --ring: 220 70% 45%;
+    --border: 220 20% 88%;
+    --input: 220 20% 88%;
+    --ring: 42 70% 55%;
 
     --radius: 0.75rem;
+
+    /* Velastra Brand Colors */
+    --navy: 220 60% 20%;
+    --navy-light: 220 45% 30%;
+    --navy-dark: 220 65% 12%;
+    --gold: 42 70% 55%;
+    --gold-light: 42 60% 70%;
+    --gold-dark: 42 80% 42%;
+    --cream: 42 30% 96%;
 
     /* IPS Color Categories */
     --ips-hijau: 152 60% 45%;
@@ -47,58 +56,58 @@
     --ips-kuning-bg: 42 90% 95%;
     --ips-merah-bg: 0 75% 95%;
 
-    --sidebar-background: 220 25% 12%;
-    --sidebar-foreground: 220 10% 85%;
-    --sidebar-primary: 220 70% 55%;
+    --sidebar-background: 220 65% 10%;
+    --sidebar-foreground: 42 30% 85%;
+    --sidebar-primary: 42 70% 55%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 220 20% 18%;
-    --sidebar-accent-foreground: 220 10% 90%;
-    --sidebar-border: 220 20% 20%;
-    --sidebar-ring: 220 70% 55%;
+    --sidebar-accent: 220 55% 16%;
+    --sidebar-accent-foreground: 42 50% 80%;
+    --sidebar-border: 220 50% 18%;
+    --sidebar-ring: 42 70% 55%;
   }
 
   .dark {
-    --background: 220 25% 7%;
-    --foreground: 220 10% 92%;
+    --background: 220 60% 6%;
+    --foreground: 42 20% 90%;
 
-    --card: 220 25% 10%;
-    --card-foreground: 220 10% 92%;
+    --card: 220 55% 10%;
+    --card-foreground: 42 20% 90%;
 
-    --popover: 220 25% 10%;
-    --popover-foreground: 220 10% 92%;
+    --popover: 220 55% 10%;
+    --popover-foreground: 42 20% 90%;
 
-    --primary: 220 70% 55%;
-    --primary-foreground: 0 0% 100%;
+    --primary: 42 70% 55%;
+    --primary-foreground: 220 60% 12%;
 
-    --secondary: 220 20% 16%;
-    --secondary-foreground: 220 10% 85%;
+    --secondary: 220 40% 16%;
+    --secondary-foreground: 42 30% 85%;
 
-    --muted: 220 20% 14%;
-    --muted-foreground: 220 10% 55%;
+    --muted: 220 40% 14%;
+    --muted-foreground: 220 15% 55%;
 
-    --accent: 220 25% 16%;
-    --accent-foreground: 220 70% 65%;
+    --accent: 220 45% 16%;
+    --accent-foreground: 42 70% 65%;
 
     --destructive: 0 62% 30%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 220 20% 18%;
-    --input: 220 20% 18%;
-    --ring: 220 70% 55%;
+    --border: 220 40% 18%;
+    --input: 220 40% 18%;
+    --ring: 42 70% 55%;
 
     --ips-hijau-bg: 152 40% 12%;
     --ips-biru-bg: 215 50% 12%;
     --ips-kuning-bg: 42 50% 12%;
     --ips-merah-bg: 0 50% 12%;
 
-    --sidebar-background: 220 30% 6%;
-    --sidebar-foreground: 220 10% 80%;
-    --sidebar-primary: 220 70% 55%;
+    --sidebar-background: 220 65% 5%;
+    --sidebar-foreground: 42 20% 80%;
+    --sidebar-primary: 42 70% 55%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 220 25% 12%;
-    --sidebar-accent-foreground: 220 10% 85%;
-    --sidebar-border: 220 25% 12%;
-    --sidebar-ring: 220 70% 55%;
+    --sidebar-accent: 220 55% 12%;
+    --sidebar-accent-foreground: 42 40% 85%;
+    --sidebar-border: 220 50% 12%;
+    --sidebar-ring: 42 70% 55%;
   }
 }
 
@@ -139,3 +148,19 @@
 .bg-ips-biru-light { background-color: hsl(var(--ips-biru-bg)); }
 .bg-ips-kuning-light { background-color: hsl(var(--ips-kuning-bg)); }
 .bg-ips-merah-light { background-color: hsl(var(--ips-merah-bg)); }
+
+/* Velastra Brand Utilities */
+.text-gradient-gold {
+  background: linear-gradient(135deg, hsl(42 70% 55%), hsl(42 80% 70%));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.bg-navy-gradient {
+  background: linear-gradient(135deg, hsl(220 60% 20%), hsl(220 65% 12%));
+}
+
+.font-display {
+  font-family: 'Playfair Display', serif;
+}
