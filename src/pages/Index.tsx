@@ -1,8 +1,15 @@
 import { useState, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
-import { Save, GraduationCap, RotateCcw, ChevronDown, BookOpen } from "lucide-react";
+import { Save, GraduationCap, RotateCcw, BookOpen } from "lucide-react";
 import { toast } from "sonner";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   getColorLabel,
   getGradePoint,
@@ -181,36 +188,36 @@ const Index = () => {
               </div>
               <div className="space-y-1.5">
                 <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Semester</label>
-                <div className="relative">
-                  <select
-                    className="w-full px-4 py-3 bg-secondary border border-border rounded-xl font-semibold text-foreground outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 transition-all appearance-none text-sm pr-10"
-                    value={selectedSemester}
-                    onChange={e => { setSelectedSemester(e.target.value); setSelectedClass(""); setNilaiMap({}); }}
-                  >
-                    <option value="">Pilih Semester</option>
+                <Select
+                  value={selectedSemester}
+                  onValueChange={(val) => { setSelectedSemester(val); setSelectedClass(""); setNilaiMap({}); }}
+                >
+                  <SelectTrigger className="w-full px-4 py-3 bg-secondary border border-border rounded-xl font-semibold text-foreground text-sm h-auto">
+                    <SelectValue placeholder="Pilih Semester" />
+                  </SelectTrigger>
+                  <SelectContent>
                     {semesters.map(s => (
-                      <option key={s.id} value={s.id}>{s.name} ({s.academic_year})</option>
+                      <SelectItem key={s.id} value={s.id}>{s.name} ({s.academic_year})</SelectItem>
                     ))}
-                  </select>
-                  <ChevronDown className="w-4 h-4 absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
-                </div>
+                  </SelectContent>
+                </Select>
               </div>
               <div className="space-y-1.5">
                 <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Kelas</label>
-                <div className="relative">
-                  <select
-                    className="w-full px-4 py-3 bg-secondary border border-border rounded-xl font-semibold text-foreground outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 transition-all appearance-none text-sm pr-10"
-                    value={selectedClass}
-                    onChange={e => { setSelectedClass(e.target.value); setNilaiMap({}); }}
-                    disabled={!selectedSemester}
-                  >
-                    <option value="">Pilih Kelas</option>
+                <Select
+                  value={selectedClass}
+                  onValueChange={(val) => { setSelectedClass(val); setNilaiMap({}); }}
+                  disabled={!selectedSemester}
+                >
+                  <SelectTrigger className="w-full px-4 py-3 bg-secondary border border-border rounded-xl font-semibold text-foreground text-sm h-auto">
+                    <SelectValue placeholder="Pilih Kelas" />
+                  </SelectTrigger>
+                  <SelectContent>
                     {classes.map(c => (
-                      <option key={c.id} value={c.id}>{c.name}</option>
+                      <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
                     ))}
-                  </select>
-                  <ChevronDown className="w-4 h-4 absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
-                </div>
+                  </SelectContent>
+                </Select>
               </div>
             </div>
           </div>
