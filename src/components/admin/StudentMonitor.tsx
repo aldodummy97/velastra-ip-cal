@@ -31,8 +31,12 @@ interface StudentResult {
 
 export function StudentMonitor() {
   const [results, setResults] = useState<StudentResult[]>([]);
+  const [semesters, setSemesters] = useState<{ id: string; name: string; academic_year: string }[]>([]);
+  const [classes, setClasses] = useState<{ id: string; name: string; semester_id: string }[]>([]);
   const [search, setSearch] = useState("");
   const [filterColor, setFilterColor] = useState("all");
+  const [filterSemester, setFilterSemester] = useState("all");
+  const [filterClass, setFilterClass] = useState("all");
   const [loading, setLoading] = useState(true);
 
   const fetchResults = async () => {
@@ -46,12 +50,20 @@ export function StudentMonitor() {
     setLoading(false);
   };
 
-  useEffect(() => { fetchResults(); }, []);
+  useEffect(() => {
+    fetchResults();
+    supabase.from("semesters").select("*").order("created_at").then(({ data }) => { if (data) setSemesters(data); });
+    supabase.from("classes").select("*").order("name").then(({ data }) => { if (data) setClasses(data); });
+  }, []);
+
+  const filteredClasses = filterSemester === "all" ? classes : classes.filter(c => c.semester_id === filterSemester);
 
   const filtered = results.filter(r => {
     const matchSearch = !search || r.nim.includes(search) || r.name.toLowerCase().includes(search.toLowerCase());
     const matchColor = filterColor === "all" || r.color_label === filterColor;
-    return matchSearch && matchColor;
+    const matchSemester = filterSemester === "all" || r.semester_id === filterSemester;
+    const matchClass = filterClass === "all" || r.class_id === filterClass;
+    return matchSearch && matchColor && matchSemester && matchClass;
   });
 
   const colorCounts = results.reduce((acc, r) => {
@@ -142,11 +154,33 @@ export function StudentMonitor() {
 
         {/* Table */}
         <Card className="p-6 lg:col-span-2">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="relative flex-1">
+          <div className="flex flex-wrap items-center gap-3 mb-4">
+            <div className="relative flex-1 min-w-[180px]">
               <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
               <Input placeholder="Cari NIM atau Nama..." value={search} onChange={e => setSearch(e.target.value)} className="pl-9" />
             </div>
+            <Select value={filterSemester} onValueChange={(val) => { setFilterSemester(val); setFilterClass("all"); }}>
+              <SelectTrigger className="w-44">
+                <SelectValue placeholder="Semester" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Semua Semester</SelectItem>
+                {semesters.map(s => (
+                  <SelectItem key={s.id} value={s.id}>{s.name} ({s.academic_year})</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Select value={filterClass} onValueChange={setFilterClass}>
+              <SelectTrigger className="w-36">
+                <SelectValue placeholder="Kelas" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Semua Kelas</SelectItem>
+                {filteredClasses.map(c => (
+                  <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
             <Select value={filterColor} onValueChange={setFilterColor}>
               <SelectTrigger className="w-32">
                 <SelectValue />
