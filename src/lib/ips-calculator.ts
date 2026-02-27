@@ -18,10 +18,10 @@ export const GRADE_SCALE: GradePoint[] = [
   { letter: "A-", point: 3.70, minScore: 80 },
   { letter: "B+", point: 3.30, minScore: 75 },
   { letter: "B",  point: 3.00, minScore: 70 },
-  { letter: "B-", point: 2.70, minScore: 65 },
-  { letter: "C+", point: 2.30, minScore: 60 },
-  { letter: "C",  point: 2.00, minScore: 55 },
-  { letter: "D",  point: 1.00, minScore: 40 },
+  { letter: "B-", point: 2.70, minScore: 66 },
+  { letter: "C+", point: 2.30, minScore: 61 },
+  { letter: "C",  point: 2.00, minScore: 56 },
+  { letter: "D",  point: 1.00, minScore: 41 },
   { letter: "E",  point: 0.00, minScore: 0 },
 ];
 
