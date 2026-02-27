@@ -1,6 +1,6 @@
 FROM node:20-alpine AS build
 WORKDIR /app
-COPY package*.json bun.lockb ./
+COPY package.json ./
 RUN npm install --legacy-peer-deps
 COPY . .
 ARG VITE_SUPABASE_URL
