@@ -14,7 +14,7 @@ export interface GradePoint {
 }
 
 export const GRADE_SCALE: GradePoint[] = [
-  { letter: "A",  point: 4.00, minScore: 85 },
+  { letter: "A",  point: 4.00, minScore: 86 },
   { letter: "A-", point: 3.70, minScore: 80 },
   { letter: "B+", point: 3.30, minScore: 75 },
   { letter: "B",  point: 3.00, minScore: 70 },
