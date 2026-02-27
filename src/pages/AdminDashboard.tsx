@@ -33,12 +33,19 @@ const AdminDashboard = () => {
     };
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
-      if (!session) {
+      if (event === "SIGNED_OUT" || !session) {
+        setUser(null);
         navigate("/admin");
         return;
       }
-      const allowed = await checkAdminAccess(session.user.id);
-      if (allowed) setUser(session.user);
+      // Only do role check on initial sign-in, not on token refresh
+      if (event === "SIGNED_IN" || event === "INITIAL_SESSION") {
+        const allowed = await checkAdminAccess(session.user.id);
+        if (allowed) setUser(session.user);
+      } else if (event === "TOKEN_REFRESHED") {
+        // Keep existing user on token refresh
+        setUser(prev => prev ?? session.user);
+      }
     });
 
     supabase.auth.getSession().then(async ({ data: { session } }) => {
