@@ -135,8 +135,8 @@ const Index = () => {
               <GraduationCap className="w-5 h-5 text-primary-foreground" />
             </div>
             <div>
-              <h1 className="text-lg font-black text-foreground tracking-tight leading-none">VELASTA IPS CAL</h1>
-              <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest">Kalkulator Indeks Prestasi</p>
+              <h1 className="text-lg font-black text-foreground tracking-tight leading-none">VELASTRA IPS CALCULATOR</h1>
+              <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest">Kalkulator Indeks Prestasi Sementara</p>
             </div>
           </div>
           <a href="/admin" className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest hover:text-foreground transition-colors px-3 py-1.5 rounded-lg hover:bg-secondary">
@@ -411,7 +411,7 @@ const Index = () => {
       {/* Footer */}
       <footer className="max-w-6xl mx-auto px-4 sm:px-6 py-6 border-t border-border mt-4">
         <p className="text-[10px] text-muted-foreground text-center font-medium tracking-wide">
-          © 2026 Velasta · Kalkulator IPS Mahasiswa
+          © 2026 Velastra · Velastra Akademik x Kopume
         </p>
       </footer>
     </div>
