@@ -11,6 +11,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
+  Dialog,
+  DialogContent,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
   getColorLabel,
   getGradePoint,
   ColorLabel,
@@ -37,6 +42,7 @@ const Index = () => {
   const [selectedClass, setSelectedClass] = useState(() => localStorage.getItem("v_cls") || "");
   const [nilaiMap, setNilaiMap] = useState<Record<string, string>>(() => JSON.parse(localStorage.getItem("v_nilai") || "{}"));
   const [loading, setLoading] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
 
   useEffect(() => {
     localStorage.setItem("v_nama", nama);
@@ -120,7 +126,7 @@ const Index = () => {
         toast.error("Gagal simpan ke server");
       }
     } else {
-      toast.success("Warna berhasil disimpan!");
+      setShowSuccess(true);
     }
     setLoading(false);
   };
@@ -421,6 +427,24 @@ const Index = () => {
           © 2026 Velastra · Velastra Akademik x Kopume
         </p>
       </footer>
+
+      {/* Success Popup */}
+      <Dialog open={showSuccess} onOpenChange={setShowSuccess}>
+        <DialogContent className="sm:max-w-md text-center space-y-4">
+          <DialogTitle className="sr-only">Berhasil</DialogTitle>
+          <div className="text-5xl">🎉</div>
+          <h3 className="text-xl font-black text-foreground">Berhasil Disimpan!</h3>
+          <p className="text-sm text-muted-foreground leading-relaxed">
+            Terimakasih udah submit warna IP, ini untuk bahan evaluasi temen-temen akademik!
+          </p>
+          <button
+            onClick={() => setShowSuccess(false)}
+            className="w-full py-3 bg-primary text-primary-foreground rounded-xl font-bold text-sm hover:opacity-90 transition-opacity"
+          >
+            Oke, Siap! 👍
+          </button>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
