@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
@@ -6,66 +6,42 @@ import { AdminSidebar } from "@/components/admin/AdminSidebar";
 import { CurriculumManager } from "@/components/admin/CurriculumManager";
 import { StudentMonitor } from "@/components/admin/StudentMonitor";
 import { SettingsPanel } from "@/components/admin/SettingsPanel";
-import { GraduationCap, LogOut } from "lucide-react";
+import { GraduationCap, LogOut, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { useAuthReady } from "@/hooks/useAuthReady";
+import { useEffect } from "react";
 
 const AdminDashboard = () => {
   const [activeTab, setActiveTab] = useState("monitor");
-  const [user, setUser] = useState<any>(null);
   const navigate = useNavigate();
+  const { user, isReady, isAdmin } = useAuthReady({ requireAdmin: true });
 
   useEffect(() => {
-    const checkAdminAccess = async (userId: string) => {
-      const { data: roles } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", userId);
-      
-      const isAdmin = roles?.some(r => r.role === "admin");
-      if (!isAdmin) {
+    if (isReady && (!user || isAdmin === false)) {
+      if (isAdmin === false) {
         toast.error("Akses ditolak: Anda bukan admin");
-        await supabase.auth.signOut();
-        navigate("/admin");
-        return false;
       }
-      return true;
-    };
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
-      if (event === "SIGNED_OUT" || !session) {
-        setUser(null);
-        navigate("/admin");
-        return;
-      }
-      // Only do role check on initial sign-in, not on token refresh
-      if (event === "SIGNED_IN" || event === "INITIAL_SESSION") {
-        const allowed = await checkAdminAccess(session.user.id);
-        if (allowed) setUser(session.user);
-      } else if (event === "TOKEN_REFRESHED") {
-        // Keep existing user on token refresh
-        setUser(prev => prev ?? session.user);
-      }
-    });
-
-    supabase.auth.getSession().then(async ({ data: { session } }) => {
-      if (!session) {
-        navigate("/admin");
-        return;
-      }
-      const allowed = await checkAdminAccess(session.user.id);
-      if (allowed) setUser(session.user);
-      else navigate("/admin");
-    });
-
-    return () => subscription.unsubscribe();
-  }, [navigate]);
+      navigate("/admin");
+    }
+  }, [isReady, user, isAdmin, navigate]);
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
     toast.success("Berhasil logout");
     navigate("/admin");
   };
+
+  if (!isReady) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="flex flex-col items-center gap-3">
+          <Loader2 className="w-8 h-8 animate-spin text-primary" />
+          <p className="text-sm text-muted-foreground">Memuat dashboard...</p>
+        </div>
+      </div>
+    );
+  }
 
   if (!user) return null;
 
@@ -74,7 +50,6 @@ const AdminDashboard = () => {
       <div className="min-h-screen flex w-full bg-background">
         <AdminSidebar activeTab={activeTab} onTabChange={setActiveTab} />
         <div className="flex-1 flex flex-col">
-          {/* Top bar */}
           <header className="h-14 border-b border-border flex items-center justify-between px-4">
             <div className="flex items-center gap-3">
               <SidebarTrigger />
@@ -91,7 +66,6 @@ const AdminDashboard = () => {
             </div>
           </header>
 
-          {/* Content */}
           <main className="flex-1 p-6 overflow-auto">
             {activeTab === "monitor" && <StudentMonitor />}
             {activeTab === "curriculum" && <CurriculumManager />}
