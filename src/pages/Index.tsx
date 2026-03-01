@@ -1,7 +1,8 @@
 import { useState, useEffect, useMemo } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { Save, GraduationCap, RotateCcw, BookOpen } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import {
   Select,
@@ -43,6 +44,9 @@ const Index = () => {
   const [nilaiMap, setNilaiMap] = useState<Record<string, string>>(() => JSON.parse(localStorage.getItem("v_nilai") || "{}"));
   const [loading, setLoading] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
+  const [loadingSemesters, setLoadingSemesters] = useState(true);
+  const [loadingClasses, setLoadingClasses] = useState(false);
+  const [loadingCourses, setLoadingCourses] = useState(false);
 
   useEffect(() => {
     localStorage.setItem("v_nama", nama);
@@ -53,22 +57,28 @@ const Index = () => {
   }, [nama, nim, selectedSemester, selectedClass, nilaiMap]);
 
   useEffect(() => {
+    setLoadingSemesters(true);
     supabase.from("semesters").select("*").eq("is_active", true).order("created_at").then(({ data }) => {
       if (data) setSemesters(data);
+      setLoadingSemesters(false);
     });
   }, []);
 
   useEffect(() => {
     if (!selectedSemester) { setClasses([]); return; }
+    setLoadingClasses(true);
     supabase.from("classes").select("*").eq("semester_id", selectedSemester).order("name").then(({ data }) => {
       if (data) setClasses(data);
+      setLoadingClasses(false);
     });
   }, [selectedSemester]);
 
   useEffect(() => {
     if (!selectedClass) { setCourses([]); return; }
+    setLoadingCourses(true);
     supabase.from("courses").select("*").eq("class_id", selectedClass).order("created_at").then(({ data }) => {
       if (data) setCourses(data);
+      setLoadingCourses(false);
     });
   }, [selectedClass]);
 
@@ -194,36 +204,44 @@ const Index = () => {
               </div>
               <div className="space-y-1.5">
                 <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Semester</label>
-                <Select
-                  value={selectedSemester}
-                  onValueChange={(val) => { setSelectedSemester(val); setSelectedClass(""); setNilaiMap({}); }}
-                >
-                  <SelectTrigger className="w-full px-4 py-3 bg-secondary border border-border rounded-xl font-semibold text-foreground text-sm h-auto">
-                    <SelectValue placeholder="Pilih Semester" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {semesters.map(s => (
-                      <SelectItem key={s.id} value={s.id}>{s.name} ({s.academic_year})</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                {loadingSemesters ? (
+                  <Skeleton className="w-full h-[50px] rounded-xl" />
+                ) : (
+                  <Select
+                    value={selectedSemester}
+                    onValueChange={(val) => { setSelectedSemester(val); setSelectedClass(""); setNilaiMap({}); }}
+                  >
+                    <SelectTrigger className="w-full px-4 py-3 bg-secondary border border-border rounded-xl font-semibold text-foreground text-sm h-auto">
+                      <SelectValue placeholder="Pilih Semester" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {semesters.map(s => (
+                        <SelectItem key={s.id} value={s.id}>{s.name} ({s.academic_year})</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
               </div>
               <div className="space-y-1.5">
                 <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Kelas</label>
-                <Select
-                  value={selectedClass}
-                  onValueChange={(val) => { setSelectedClass(val); setNilaiMap({}); }}
-                  disabled={!selectedSemester}
-                >
-                  <SelectTrigger className="w-full px-4 py-3 bg-secondary border border-border rounded-xl font-semibold text-foreground text-sm h-auto">
-                    <SelectValue placeholder="Pilih Kelas" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {classes.map(c => (
-                      <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                {loadingClasses ? (
+                  <Skeleton className="w-full h-[50px] rounded-xl" />
+                ) : (
+                  <Select
+                    value={selectedClass}
+                    onValueChange={(val) => { setSelectedClass(val); setNilaiMap({}); }}
+                    disabled={!selectedSemester}
+                  >
+                    <SelectTrigger className="w-full px-4 py-3 bg-secondary border border-border rounded-xl font-semibold text-foreground text-sm h-auto">
+                      <SelectValue placeholder="Pilih Kelas" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {classes.map(c => (
+                        <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
               </div>
             </div>
           </div>
@@ -240,7 +258,18 @@ const Index = () => {
             <span className="text-xs font-black text-foreground uppercase tracking-widest">Input Nilai</span>
           </div>
 
-          {courses.length > 0 ? (
+          {loadingCourses ? (
+            <div className="bg-card rounded-2xl shadow-sm border border-border overflow-hidden p-6 space-y-4">
+              {[1, 2, 3, 4].map(i => (
+                <div key={i} className="flex items-center gap-4">
+                  <Skeleton className="h-5 flex-1 rounded" />
+                  <Skeleton className="h-8 w-10 rounded-lg" />
+                  <Skeleton className="h-10 w-20 rounded-xl" />
+                  <Skeleton className="h-8 w-12 rounded-lg" />
+                </div>
+              ))}
+            </div>
+          ) : courses.length > 0 ? (
             <div className="bg-card rounded-2xl shadow-sm border border-border overflow-hidden">
               <div className="px-6 py-4 border-b border-border flex justify-between items-center">
                 <div className="flex items-center gap-2">
@@ -287,7 +316,12 @@ const Index = () => {
                               max="100"
                               className="w-20 text-center py-2.5 border border-border rounded-xl font-bold text-sm text-foreground bg-background outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 transition-all"
                               value={v}
-                              onChange={e => setNilaiMap(p => ({ ...p, [c.id]: e.target.value }))}
+                              onChange={e => {
+                                const val = e.target.value;
+                                if (val === "" || (parseFloat(val) >= 0 && parseFloat(val) <= 100)) {
+                                  setNilaiMap(p => ({ ...p, [c.id]: val }));
+                                }
+                              }}
                               placeholder="0"
                             />
                           </td>
