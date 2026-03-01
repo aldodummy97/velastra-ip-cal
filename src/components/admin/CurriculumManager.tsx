@@ -63,8 +63,11 @@ export function CurriculumManager() {
   };
 
   const addCourse = async () => {
-    if (!newCourseName || !selectedClass) return;
-    const { error } = await supabase.from("courses").insert({ name: newCourseName, sks: parseInt(newCourseSks), class_id: selectedClass });
+    const trimmedName = newCourseName.trim();
+    if (!trimmedName || !selectedClass) { toast.error("Nama mata kuliah tidak boleh kosong"); return; }
+    const sksNum = parseInt(newCourseSks);
+    if (isNaN(sksNum) || sksNum < 1 || sksNum > 6) { toast.error("SKS harus antara 1-6"); return; }
+    const { error } = await supabase.from("courses").insert({ name: trimmedName, sks: sksNum, class_id: selectedClass });
     if (error) toast.error("Gagal menambah mata kuliah");
     else { toast.success("Mata kuliah ditambahkan"); setNewCourseName(""); setNewCourseSks("2"); fetchCourses(); }
   };
@@ -246,7 +249,7 @@ export function CurriculumManager() {
           <>
             <div className="flex gap-2">
               <Input placeholder="Nama Mata Kuliah" value={newCourseName} onChange={e => setNewCourseName(e.target.value)} className="flex-1" />
-              <Input type="number" min={1} max={6} placeholder="SKS" value={newCourseSks} onChange={e => setNewCourseSks(e.target.value)} className="w-20" />
+              <Input type="text" inputMode="numeric" pattern="[0-9]*" placeholder="SKS" value={newCourseSks} onChange={e => { const v = e.target.value.replace(/[^0-9]/g, ""); setNewCourseSks(v); }} className="w-20" />
               <Button size="sm" onClick={addCourse} className="gap-1"><Plus className="w-3.5 h-3.5" /> Tambah</Button>
             </div>
 
