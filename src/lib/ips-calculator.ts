@@ -52,7 +52,7 @@ export function calculateIPS(grades: CourseGrade[]): number | null {
 export type ColorLabel = "Hijau" | "Biru" | "Kuning" | "Merah";
 
 export function getColorLabel(ips: number): ColorLabel {
-  if (ips > 3.80) return "Hijau";
+  if (ips >= 3.80) return "Hijau";
   if (ips >= 3.50) return "Biru";
   if (ips >= 3.00) return "Kuning";
   return "Merah";
