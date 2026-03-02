@@ -66,7 +66,7 @@ export function StudentMonitor() {
     return matchSearch && matchColor && matchSemester && matchClass;
   });
 
-  const colorCounts = results.reduce((acc, r) => {
+  const colorCounts = filtered.reduce((acc, r) => {
     acc[r.color_label] = (acc[r.color_label] || 0) + 1;
     return acc;
   }, {} as Record<string, number>);
@@ -112,7 +112,7 @@ export function StudentMonitor() {
             <Users className="w-5 h-5 text-primary" />
           </div>
           <div>
-            <p className="text-2xl font-bold">{results.length}</p>
+            <p className="text-2xl font-bold">{filtered.length}</p>
             <p className="text-xs text-muted-foreground">Total Data</p>
           </div>
         </Card>
