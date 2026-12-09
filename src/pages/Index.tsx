@@ -204,7 +204,7 @@ const Index = () => {
               <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest">Kalkulator Indeks Prestasi Sementara</p>
             </div>
           </div>
-          <a href="https://velastra.cloud" target="_blank" rel="noopener noreferrer" className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest hover:text-foreground transition-colors px-3 py-1.5 rounded-lg hover:bg-secondary">
+          <a href="https://genvelastra.my.id" target="_blank" rel="noopener noreferrer" className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest hover:text-foreground transition-colors px-3 py-1.5 rounded-lg hover:bg-secondary">
             Portal Velastra →
           </a>
         </div>
